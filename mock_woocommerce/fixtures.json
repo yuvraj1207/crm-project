@@ -1,0 +1,12 @@
+{
+  "customers": [
+    {"id": 1, "email": "asha@example.com", "first_name": "Asha", "last_name": "Patel", "username": "asha", "date_modified": "2026-11-20T10:15:00"},
+    {"id": 2, "email": "ravi@example.com", "first_name": "Ravi", "last_name": "Kumar", "username": "ravi", "date_modified": "2026-11-22T09:00:00"},
+    {"id": 3, "email": "mei@example.com", "first_name": "Mei", "last_name": "Lin", "username": "mei", "date_modified": "2026-11-25T16:40:00"}
+  ],
+  "orders": [
+    {"id": 101, "customer_id": 1, "status": "processing", "total": "59.90", "date_modified": "2026-11-21T08:00:00"},
+    {"id": 102, "customer_id": 2, "status": "on-hold", "total": "120.00", "date_modified": "2026-11-23T12:30:00"},
+    {"id": 103, "customer_id": 1, "status": "completed", "total": "35.50", "date_modified": "2026-11-26T18:05:00"}
+  ]
+}
