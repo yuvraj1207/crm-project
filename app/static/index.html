@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WooCommerce CRM — Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="rainbow-strip" aria-hidden="true">
+    <span class="band-blue"></span>
+    <span class="band-yellow"></span>
+    <span class="band-pink"></span>
+    <span class="band-rose"></span>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell hidden">
+    <div class="login-card card">
+      <div class="sidebar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="dot d-blue"></span>
+          <span class="dot d-yellow"></span>
+          <span class="dot d-pink"></span>
+          <span class="dot d-rose"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">WooCommerce CRM</h1>
+          <p class="brand-sub">Sign in to continue</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack-form mt-lg">
+        <label class="field">
+          <span>Username or Email</span>
+          <input id="login-username" class="input full" type="text" autocomplete="username" placeholder="Enter username or email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" class="input full" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </label>
+        <div id="login-error" class="error-banner hidden"></div>
+        <button id="login-submit-btn" class="btn btn-yellow full" type="submit">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="app-shell" class="layout-wrapper hidden">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="sidebar card" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="dot d-blue"></span>
+          <span class="dot d-yellow"></span>
+          <span class="dot d-pink"></span>
+          <span class="dot d-rose"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">WooCommerce CRM</h1>
+          <p class="brand-sub">Operations Console</p>
+        </div>
+      </div>
+
+      <div class="user-card">
+        <div>
+          <strong id="sidebar-user-name">User</strong>
+          <div id="sidebar-user-email" class="muted small"></div>
+        </div>
+        <span id="sidebar-user-role" class="pill pill-blue">role</span>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav">
+        <button class="nav-item" data-route="/dashboard" data-roles="admin,manager,support_agent" type="button">
+          <span class="nav-dot band-blue"></span>
+          <span>Dashboard / Overview</span>
+        </button>
+        <button class="nav-item" data-route="/customers" data-roles="admin,manager,support_agent" type="button">
+          <span class="nav-dot band-yellow"></span>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-route="/orders" data-roles="admin,manager,support_agent" type="button">
+          <span class="nav-dot band-pink"></span>
+          <span>Orders</span>
+        </button>
+        <button class="nav-item" data-route="/database" data-roles="admin" type="button">
+          <span class="nav-dot band-pink"></span>
+          <span>Database Explorer</span>
+        </button>
+        <button class="nav-item" data-route="/users" data-roles="admin" type="button">
+          <span class="nav-dot band-blue"></span>
+          <span>User Management</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="muted small">API Status</span>
+          <span id="health-pill" class="pill pill-neutral">Checking...</span>
+        </div>
+        <button id="logout-btn" class="btn btn-sm btn-rose full" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-shell">
+      <header class="topbar card">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="btn btn-sm btn-neutral mobile-only" type="button">Menu</button>
+          <div>
+            <h2 id="page-title">Dashboard / Overview</h2>
+            <p id="page-subtitle" class="subtitle">Real-time CRM summary and recent activity</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-btn" class="btn btn-yellow" type="button">Refresh Data</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ACCESS DENIED PAGE -->
+        <section id="page-forbidden" class="page-panel">
+          <div class="card panel">
+            <h3>Access Denied (403)</h3>
+            <p class="muted">Your current role does not have permission to access this page.</p>
+            <div class="mt-lg">
+              <button id="forbidden-home-btn" class="btn btn-blue" type="button">Return to Dashboard</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. OVERVIEW PAGE -->
+        <section id="page-dashboard" class="page-panel">
+          <section class="stats-grid" aria-label="Summary metrics">
+            <button id="card-customers" class="stat-card card bg-blue clickable-card" type="button">
+              <span class="stat-label">Total Customers</span>
+              <strong id="stat-customers" class="stat-value">0</strong>
+              <span class="stat-foot">In SQLite database <span class="card-arrow">→</span></span>
+            </button>
+            <button id="card-orders" class="stat-card card bg-yellow clickable-card" type="button">
+              <span class="stat-label">Total Orders</span>
+              <strong id="stat-orders" class="stat-value">0</strong>
+              <span class="stat-foot">Tracked with history <span class="card-arrow">→</span></span>
+            </button>
+          </section>
+
+          <div class="two-col mt-lg">
+            <section class="card panel">
+              <div class="panel-header">
+                <h3>Recent Customers</h3>
+                <button class="btn btn-sm btn-blue" data-nav="/customers" type="button">View All</button>
+              </div>
+              <div id="overview-customers"></div>
+            </section>
+
+            <section class="card panel">
+              <div class="panel-header">
+                <h3>Recent Orders</h3>
+                <button class="btn btn-sm btn-yellow" data-nav="/orders" type="button">View All</button>
+              </div>
+              <div id="overview-orders"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. CUSTOMERS PAGE -->
+        <section id="page-customers" class="page-panel">
+          <section class="card panel">
+            <div class="panel-header wrap">
+              <div>
+                <h3>Customers Directory</h3>
+                <p class="muted">Server-side paginated directory. Click a customer to view details and order history.</p>
+              </div>
+              <div class="toolbar">
+                <input
+                  id="customer-search"
+                  class="input"
+                  type="search"
+                  placeholder="Search name, email, or ID..."
+                  aria-label="Search customers"
+                />
+                <label class="inline-label">
+                  Per page:
+                  <select id="customer-page-size" class="select">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                  </select>
+                </label>
+                <button id="new-customer-btn" class="btn btn-sm btn-blue hidden" type="button">+ New Customer</button>
+              </div>
+            </div>
+
+            <!-- Admin Customer Create/Edit Form -->
+            <form id="customer-form-panel" class="draft-card hidden">
+              <div class="panel-header">
+                <h4 id="customer-form-title">New Customer</h4>
+                <button id="customer-form-cancel" class="btn btn-sm btn-neutral" type="button">Cancel</button>
+              </div>
+              <div class="form-row">
+                <label class="field">
+                  <span>First Name</span>
+                  <input id="cust-form-first" class="input full" type="text" required />
+                </label>
+                <label class="field">
+                  <span>Last Name</span>
+                  <input id="cust-form-last" class="input full" type="text" required />
+                </label>
+              </div>
+              <label class="field mt-sm">
+                <span>Email</span>
+                <input id="cust-form-email" class="input full" type="email" required />
+              </label>
+              <div class="form-actions mt-sm">
+                <button class="btn btn-sm btn-yellow" type="submit">Save Customer</button>
+              </div>
+            </form>
+
+            <div id="customers-table-wrap"></div>
+            <div id="customers-pagination" class="pagination-bar"></div>
+          </section>
+
+          <section id="customer-detail-panel" class="card panel mt-lg hidden"></section>
+        </section>
+
+        <!-- 3. ORDERS PAGE -->
+        <section id="page-orders" class="page-panel">
+          <section class="card panel">
+            <div class="panel-header wrap">
+              <div>
+                <h3>Orders Directory</h3>
+                <p class="muted">Server-side paginated orders. Filter by status or search by Order ID.</p>
+              </div>
+              <div class="toolbar">
+                <input
+                  id="order-search"
+                  class="input"
+                  type="search"
+                  placeholder="Search Order ID..."
+                  aria-label="Search orders by ID"
+                />
+                <select id="order-status-filter" class="select" aria-label="Filter orders by status">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">pending</option>
+                  <option value="processing">processing</option>
+                  <option value="completed">completed</option>
+                  <option value="cancelled">cancelled</option>
+                  <option value="refunded">refunded</option>
+                </select>
+                <label class="inline-label">
+                  Per page:
+                  <select id="order-page-size" class="select">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="orders-table-wrap"></div>
+            <div id="orders-pagination" class="pagination-bar"></div>
+          </section>
+
+          <section id="order-detail-panel" class="card panel mt-lg hidden"></section>
+        </section>
+
+        <!-- 4. DATABASE EXPLORER PAGE -->
+        <section id="page-database" class="page-panel">
+          <section class="card panel">
+            <div class="panel-header">
+              <div>
+                <h3>Database Tables</h3>
+                <p class="muted">Admin-only read-only inspection via allowlisted backend endpoints. Click any table to view its records.</p>
+              </div>
+              <button id="db-refresh-btn" class="btn btn-sm btn-yellow" type="button">Refresh Tables</button>
+            </div>
+            <div id="db-tables-grid" class="db-tables-grid"></div>
+          </section>
+
+          <section id="db-records-panel" class="card panel mt-lg">
+            <div class="panel-header wrap">
+              <div>
+                <h3 id="db-active-table-title">Select a table above</h3>
+                <p id="db-active-table-meta" class="muted">Click any table card to inspect its live SQLite records.</p>
+              </div>
+            </div>
+            <div id="db-records-wrap" class="empty-state">No table selected.</div>
+            <div id="db-records-pagination" class="pagination-bar"></div>
+          </section>
+        </section>
+
+        <!-- 6. USER MANAGEMENT PAGE (ADMIN ONLY) -->
+        <section id="page-users" class="page-panel">
+          <div class="two-col">
+            <section class="card panel">
+              <div class="panel-header">
+                <h3>Create User Account</h3>
+              </div>
+              <form id="user-create-form" class="stack-form">
+                <div class="form-row">
+                  <label class="field">
+                    <span>Username</span>
+                    <input id="new-user-username" class="input full" type="text" required minlength="2" />
+                  </label>
+                  <label class="field">
+                    <span>Role</span>
+                    <select id="new-user-role" class="select full">
+                      <option value="support_agent">support_agent</option>
+                      <option value="manager">manager</option>
+                      <option value="admin">admin</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Full Name</span>
+                  <input id="new-user-fullname" class="input full" type="text" />
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input id="new-user-email" class="input full" type="email" required />
+                </label>
+                <label class="field">
+                  <span>Password (min 6 chars)</span>
+                  <input id="new-user-password" class="input full" type="password" minlength="6" required />
+                </label>
+                <div class="form-actions">
+                  <button class="btn btn-yellow" type="submit">Create User</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card panel">
+              <div class="panel-header">
+                <h3>Registered Users &amp; Roles</h3>
+                <button id="refresh-users-btn" class="btn btn-sm btn-blue" type="button">Refresh</button>
+              </div>
+              <div id="users-table-wrap"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

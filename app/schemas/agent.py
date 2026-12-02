@@ -13,6 +13,7 @@ class DraftOut(BaseModel):
 
     id: int
     customer_id: int
+    created_by_user_id: int | None = None
     message_text: str
     draft_text: str
     status: str

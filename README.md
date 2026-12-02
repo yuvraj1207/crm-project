@@ -1,6 +1,6 @@
 # CRM for WooCommerce
 
-A lightweight CRM backend built with FastAPI and SQLAlchemy that syncs customers and orders from a real WooCommerce store, processes signed webhooks idempotently, reconciles drift with retries, and drafts AI-assisted support replies requiring human approval.
+A CRM web application and REST API built with FastAPI, SQLAlchemy, and SQLite for managing WooCommerce customers, orders, users, and database records, with WooCommerce REST API sync and reconciliation scripts.
 
 ## Setup (5 commands)
 
@@ -12,13 +12,13 @@ Copy-Item .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to view the interactive API docs.
+Open `http://127.0.0.1:8000` in your browser to access the CRM web console.
 
 ## WooCommerce API Key Setup
 
-This project connects to a real WooCommerce REST API v3 store instead of fake/mock data.
+This project connects to a WooCommerce REST API v3 store.
 
-You can create a WooCommerce API key by going to **WooCommerce -> Settings -> Advanced -> REST API -> Add Key**, entering a description, selecting a user, and choosing permissions (Read is sufficient for sync/reconciliation).
+Create an API key in WooCommerce by going to WooCommerce -> Settings -> Advanced -> REST API -> Add Key, entering a description, selecting a user, and choosing permissions (Read is sufficient for sync and reconciliation).
 
 Copy the generated credentials into `.env`:
 
@@ -29,40 +29,23 @@ WOOCOMMERCE_CONSUMER_SECRET=cs_...
 WOOCOMMERCE_WEBHOOK_SECRET=your-webhook-secret
 ```
 
-Optional for AI replies (otherwise a template fallback is used):
+## Features and Usage
 
-```env
-LLM_API_KEY=
-LLM_BASE_URL=https://api.openai.com/v1
-LLM_MODEL=gpt-4o-mini
-```
-
-## Demo Flow
-
-1. **Seed customers and orders** from WooCommerce into SQLite (`app.db`):
+1. Seed demo data or sync from WooCommerce into SQLite (`app.db`):
    ```powershell
    python -m scripts.seed
    ```
-2. **Start the API server**:
+2. Start the API server and web console:
    ```powershell
    uvicorn app.main:app --reload
    ```
-3. **Inspect synced records**:
-   ```powershell
-   curl.exe http://127.0.0.1:8000/customers
-   curl.exe http://127.0.0.1:8000/orders/101
-   ```
-4. **Receive webhooks**: WooCommerce sends signed requests to `POST /webhooks/woocommerce` with `X-WC-Webhook-Signature`, `X-WC-Webhook-Delivery-ID`, and `X-WC-Webhook-Topic`. Duplicate delivery IDs return `{"status": "duplicate"}`, and older order events return `{"status": "stale"}`.
-5. **Reconcile drift** (customers and orders, with exponential backoff on 5xx/network errors and failure logging to `sync_failures`):
+3. Web Console (`/`):
+   - Role-based access for `admin`, `manager`, and `support_agent` accounts.
+   - Dashboard overview, customer management, order status tracking, database explorer, and user management.
+4. Reconcile drift between local records and WooCommerce (with exponential backoff on 5xx/network errors and failure logging to `sync_failures`):
    ```powershell
    python -m scripts.reconcile
    ```
-6. **AI support draft + human approval**:
-   ```powershell
-   curl.exe -X POST http://127.0.0.1:8000/agent/drafts -H "Content-Type: application/json" -d "{\"customer_id\": 1, \"message_text\": \"Where is my order?\"}"
-   curl.exe -X POST http://127.0.0.1:8000/agent/drafts/1/approve
-   ```
-   Approving or rejecting only updates the draft status (`pending_approval` -> `approved` or `rejected`). Sending is a logged stub.
 
 ## Running Tests
 
@@ -79,5 +62,3 @@ Windows PowerShell helper commands are also available via `.\scripts\tasks.ps1 <
 - WooCommerce REST API pagination (`page` / `per_page`) for stores with more than 100 customers or orders.
 - OAuth 1.0a signature support for plain HTTP (non-HTTPS) WooCommerce installations.
 - Scheduled background reconciliation job instead of manual `scripts/reconcile.py` runs.
-- Outbound email/helpdesk integration to replace the logged send stub on draft approval.
-- Minimal web dashboard for reviewing `sync_failures` and approving `agent_drafts`.

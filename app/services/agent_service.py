@@ -30,6 +30,7 @@ def _to_draft_dict(draft, used_fallback: bool = False, note: str | None = None) 
     return {
         "id": draft.id,
         "customer_id": draft.customer_id,
+        "created_by_user_id": draft.created_by_user_id,
         "message_text": draft.message_text,
         "draft_text": draft.draft_text,
         "status": draft.status,
@@ -44,6 +45,7 @@ def draft(
     message_text: str,
     customer_id: int,
     transport: httpx.BaseTransport | None = None,
+    created_by_user_id: int | None = None,
 ) -> dict:
     customer = tools.get_customer(db, customer_id)
     if customer is None:
@@ -71,8 +73,28 @@ def draft(
         message_text=message_text,
         draft_text=draft_text,
         status="pending_approval",
+        created_by_user_id=created_by_user_id,
     )
     return _to_draft_dict(saved, used_fallback=used_fallback, note=note)
+
+
+def list_drafts(
+    db: Session,
+    status: str | None = None,
+    created_by_user_id: int | None = None,
+) -> list[dict]:
+    drafts = agent_repo.list_drafts(
+        db, status=status, created_by_user_id=created_by_user_id
+    )
+    results = []
+    for item in drafts:
+        note = None
+        if item.status == "approved":
+            note = "Approved; sending is a logged stub and was not dispatched externally."
+        elif item.status == "rejected":
+            note = "Rejected; no reply was sent."
+        results.append(_to_draft_dict(item, note=note))
+    return results
 
 
 def _transition_draft(db: Session, draft_id: int, new_status: str) -> dict:
