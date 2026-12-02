@@ -18,4 +18,5 @@ def upsert(db: Session, customer_id: int, fields: dict) -> Customer:
         db.add(customer)
     for key, value in fields.items():
         setattr(customer, key, value)
+    db.flush()
     return customer

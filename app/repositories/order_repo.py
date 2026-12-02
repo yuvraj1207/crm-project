@@ -29,6 +29,7 @@ def upsert(db: Session, order_id: int, fields: dict) -> Order:
         db.add(order)
     for key, value in fields.items():
         setattr(order, key, value)
+    db.flush()
     return order
 
 
